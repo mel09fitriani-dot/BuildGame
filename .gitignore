@@ -1,0 +1,12 @@
+node_modules/
+*.db
+*.db-wal
+*.db-shm
+backups/
+app/android/
+app/build/
+app/.dart_tool/
+app/pubspec.lock
+*.jks
+*.keystore
+.env

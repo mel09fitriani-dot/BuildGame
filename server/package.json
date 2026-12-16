@@ -1,0 +1,16 @@
+{
+  "name": "smart-quest-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SMART QUEST backend: auth, server-side reward validation, immutable point ledger, redemption workflow, admin API and dashboard.",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\"",
+    "validate-questions": "node scripts/validate-questions.js",
+    "import-questions": "node --disable-warning=ExperimentalWarning scripts/import-questions.js",
+    "create-admin": "node --disable-warning=ExperimentalWarning scripts/create-admin.js",
+    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js"
+  }
+}
