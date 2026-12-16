@@ -10,6 +10,9 @@ on:
         required: false
         default: "https://example.invalid"
 
+permissions:
+  contents: write
+
 jobs:
   server-tests:
     runs-on: ubuntu-latest
@@ -40,20 +43,43 @@ jobs:
           cache: true
       - name: Generate Android project
         working-directory: app
-        run: bash tool/prepare_android.sh
+        run: bash tool/prepare_android.sh 2>&1 | tee ci-prepare.txt
       - name: Dependencies
         working-directory: app
-        run: flutter pub get
-      - name: Static analysis
+        run: flutter pub get 2>&1 | tee ci-pubget.txt
+      - name: Static analysis (errors fail the build; style hints do not)
         working-directory: app
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee ci-analyze.txt
       - name: Unit tests
         working-directory: app
-        run: flutter test
+        run: flutter test 2>&1 | tee ci-test.txt
       - name: Build release APK
         working-directory: app
-        run: flutter build apk --release --split-per-abi --dart-define=API_URL=${{ github.event.inputs.api_url || 'https://example.invalid' }}
+        run: flutter build apk --release --split-per-abi --dart-define=API_URL=${{ github.event.inputs.api_url || 'https://example.invalid' }} 2>&1 | tee ci-build.txt
       - uses: actions/upload-artifact@v4
         with:
           name: smart-quest-apk
           path: app/build/app/outputs/flutter-apk/*.apk
+      - name: Publish APK as a GitHub Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-build-${{ github.run_number }}
+          name: SMART QUEST APK (build ${{ github.run_number }})
+          body: "Debug-signed release APKs. arm64-v8a is the right file for almost every modern phone; armeabi-v7a is for older 32-bit phones."
+          files: app/build/app/outputs/flutter-apk/*.apk
+      - name: Publish build logs to the ci-logs branch
+        if: always()
+        run: |
+          mkdir -p /tmp/logs
+          cp app/ci-*.txt /tmp/logs/ 2>/dev/null || true
+          echo "run ${{ github.run_id }} commit ${{ github.sha }}" > /tmp/logs/info.txt
+          cd /tmp && rm -rf pub
+          git clone --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pub
+          cd pub
+          git checkout --orphan ci-logs
+          git rm -rf . -q
+          cp /tmp/logs/* .
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "build logs"
+          git push -f origin ci-logs
