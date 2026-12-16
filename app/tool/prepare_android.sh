@@ -6,7 +6,11 @@ set -euo pipefail
 flutter create --platforms=android --org id.smartquest --project-name smart_quest --overwrite . >/dev/null
 
 MANIFEST=android/app/src/main/AndroidManifest.xml
-GRADLE=$(ls android/app/build.gradle.kts android/app/build.gradle 2>/dev/null | head -1)
+GRADLE=""
+for f in android/app/build.gradle.kts android/app/build.gradle; do
+  if [ -f "$f" ]; then GRADLE="$f"; break; fi
+done
+[ -n "$GRADLE" ] || { echo "No android/app/build.gradle(.kts) found" >&2; exit 1; }
 
 # 1. Network access in release builds (the template only grants it to debug builds).
 if ! grep -q 'android.permission.INTERNET' "$MANIFEST"; then
