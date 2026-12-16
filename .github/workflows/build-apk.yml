@@ -53,6 +53,12 @@ jobs:
       - name: Unit tests
         working-directory: app
         run: flutter test 2>&1 | tee ci-test.txt
+      - name: Guard - make sure we are building SMART QUEST, not a template
+        working-directory: app
+        run: |
+          grep -q SmartQuestApp lib/main.dart
+          grep -q sqflite pubspec.yaml
+          test -f test/logic_test.dart
       - name: Build release APK
         working-directory: app
         run: flutter build apk --release --split-per-abi --dart-define=API_URL=${{ github.event.inputs.api_url || 'https://example.invalid' }} 2>&1 | tee ci-build.txt

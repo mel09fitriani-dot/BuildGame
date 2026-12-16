@@ -3,7 +3,15 @@
 # Run from the app/ directory with Flutter installed:  bash tool/prepare_android.sh
 set -euo pipefail
 
-flutter create --platforms=android --org id.smartquest --project-name smart_quest --overwrite . >/dev/null
+# Generate the Android scaffold in a scratch folder and copy ONLY android/ back.
+# (flutter create --overwrite in place would replace our pubspec.yaml, lib/main.dart and tests.)
+TMP=$(mktemp -d)
+flutter create --platforms=android --org id.smartquest --project-name smart_quest "$TMP/smart_quest" >/dev/null
+rm -rf android
+cp -r "$TMP/smart_quest/android" android
+rm -rf "$TMP"
+grep -q "SmartQuestApp" lib/main.dart || { echo "lib/main.dart is not the SMART QUEST app" >&2; exit 1; }
+grep -q "sqflite" pubspec.yaml || { echo "pubspec.yaml is not the SMART QUEST one" >&2; exit 1; }
 
 MANIFEST=android/app/src/main/AndroidManifest.xml
 GRADLE=""
