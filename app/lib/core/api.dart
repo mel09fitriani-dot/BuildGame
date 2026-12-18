@@ -17,6 +17,8 @@ class ApiException implements Exception {
 }
 
 class Api {
+  /// Server address. Defaults to the build-time value, overridable from the login screen.
+  static String baseUrl = Cfg.apiUrl;
   String? token;
   static const Duration _timeout = Duration(seconds: 15);
 
@@ -24,7 +26,7 @@ class Api {
   Future<dynamic> post(String path, [Object? body]) => _send('POST', path, body: body ?? <String, Object?>{});
 
   Future<dynamic> _send(String method, String path, {Object? body}) async {
-    final uri = Uri.parse('${Cfg.apiUrl}$path');
+    final uri = Uri.parse('$baseUrl$path');
     final headers = <String, String>{
       'Content-Type': 'application/json',
       if (token != null) 'Authorization': 'Bearer $token',

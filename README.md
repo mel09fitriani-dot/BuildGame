@@ -29,6 +29,9 @@ flutter build apk --release --dart-define=API_URL=https://your-server.example.co
 ```
 The APK is signed with the debug key by default. Create your own keystore before distributing it broadly.
 
+## Quick start on your own laptop (Indonesian guide)
+See `deploy/laptop/PANDUAN.md` (Windows/Mac/Linux launcher + free stable HTTPS address via Tailscale Funnel). The app now asks for the server address on its login screen, so the APK does not have to be rebuilt when the address changes.
+
 ## Run the server
 
 Requires Node 22.5+ (uses the built-in `node:sqlite`; no npm dependencies).

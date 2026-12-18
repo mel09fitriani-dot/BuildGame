@@ -10,3 +10,4 @@ app/pubspec.lock
 *.jks
 *.keystore
 .env
+data/

@@ -13,6 +13,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _u = TextEditingController();
   final _p = TextEditingController();
+  late final TextEditingController _s = TextEditingController(text: Api.baseUrl.contains('example.invalid') || Api.baseUrl.contains('10.0.2.2') ? '' : Api.baseUrl);
   bool _busy = false;
   String? _error;
 
@@ -26,6 +27,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     try {
+      await widget.app.setServerUrl(_s.text);
       await widget.app.login(_u.text, _p.text);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.isNetwork ? 'You need an internet connection for the first sign-in.' : e.message);
@@ -40,6 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     _u.dispose();
     _p.dispose();
+    _s.dispose();
     super.dispose();
   }
 
@@ -64,6 +67,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   enableSuggestions: false,
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(labelText: 'Username', prefixIcon: Icon(Icons.person)),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _s,
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(labelText: 'Server address', hintText: 'https://nama-server.ts.net', prefixIcon: Icon(Icons.cloud)),
                 ),
                 const SizedBox(height: 12),
                 TextField(

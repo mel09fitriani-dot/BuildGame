@@ -42,8 +42,24 @@ class AppState extends ChangeNotifier {
   int get rejectedCount => history.where((h) => h['status'] == 'rejected').length;
   List<String> get badgeIds => ((me?['badges'] as List?) ?? const []).map((b) => (b as Map)['id'] as String).toList();
 
+  /// Validates and stores the server address typed on the login screen.
+  Future<void> setServerUrl(String raw) async {
+    var u = raw.trim();
+    while (u.endsWith('/')) {
+      u = u.substring(0, u.length - 1);
+    }
+    final uri = Uri.tryParse(u);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty || !uri.host.contains('.')) {
+      throw const ApiException(400, 'bad_server', 'Enter the server address starting with https://');
+    }
+    Api.baseUrl = u;
+    await ldb.kvSet('server_url', u);
+  }
+
   Future<void> boot() async {
     try {
+      final saved = await ldb.kvGet('server_url');
+      if (saved != null && saved.isNotEmpty) Api.baseUrl = saved;
       final token = await _secure.read(key: 'token');
       final u = await ldb.kvJson('user');
       if (token != null && u is Map<String, dynamic>) {
