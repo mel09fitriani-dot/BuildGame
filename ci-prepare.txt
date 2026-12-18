@@ -1,0 +1,3 @@
+Android project prepared. Verify: grep -n 'INTERNET\|minSdk' android/app/src/main/AndroidManifest.xml android/app/build.gradle.kts
+2:    <uses-permission android:name="android.permission.INTERNET"/>
+22:        minSdk = 23

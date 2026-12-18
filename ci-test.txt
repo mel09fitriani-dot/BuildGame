@@ -1,0 +1,10 @@
+
+::group::✅ Passing tests
+✅ level thresholds match the spec
+✅ rupiah formatting
+✅ day key uses Asia/Jakarta (UTC+7)
+✅ week starts on Monday
+✅ uuid looks like a v4 uuid and is unique
+::endgroup::
+
+🎉 5 tests passed.
